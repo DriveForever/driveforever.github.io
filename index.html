@@ -327,11 +327,11 @@
   // for example "https://yourname.itch.io/drive-forever".
   // While it is empty, the button shows a "coming soon" message.
   // =====================================================================
-  const DOWNLOAD_LINK = "";
+  const DOWNLOAD_LINK = "https://github.com/DriveForever/driveforever.github.io/releases/latest/download/DriveForever.zip";
 
   const dl = document.getElementById("download-btn");
   if (DOWNLOAD_LINK) {
-    dl.href = DOWNLOAD_LINK; dl.target = "_blank"; dl.rel = "noopener";
+    dl.href = DOWNLOAD_LINK;
   } else {
     dl.addEventListener("click", e => { e.preventDefault(); document.getElementById("soon").classList.add("show"); });
   }
