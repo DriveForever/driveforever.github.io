@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drive Forever! – Open-wheel racing game</title>
+<meta name="description" content="Drive Forever! is an arcade open-wheel racing game. Race AI rivals across four classes and four tracks, or draw your own circuit in the map maker.">
+<meta property="og:title" content="Drive Forever!">
+<meta property="og:description" content="Arcade open-wheel racing. Four classes, four tracks, AI rivals and a map maker where you draw your own circuit.">
+<meta property="og:image" content="images/hero-poster.jpg">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%23e10600'/><text x='50' y='70' font-size='60' text-anchor='middle' fill='white' font-family='Arial' font-weight='900' font-style='italic'>D</text></svg>">
+<style>
+  /* =====================================================================
+     EASY EDITS
+     To change where the Download button goes, search this file for
+     DOWNLOAD_LINK (near the bottom) and paste your link there.
+     ===================================================================== */
+  :root{
+    --red:#e10600; --red-dark:#a80400; --ink:#0d0f13; --panel:#161a21; --panel2:#1d222b;
+    --line:#2a313c; --text:#f2f4f7; --muted:#9aa4b2; --gold:#ffc83d;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--ink);color:var(--text);font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;line-height:1.55}
+  img{max-width:100%;display:block}
+  a{color:inherit}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+  .display{font-weight:900;font-style:italic;text-transform:uppercase;letter-spacing:-.01em;line-height:.95}
+
+  /* nav */
+  nav{position:fixed;inset:0 0 auto 0;z-index:50;background:rgba(13,15,19,.82);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.06)}
+  nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .logo{font-size:22px;text-decoration:none}
+  .logo span{color:var(--red)}
+  nav ul{display:flex;gap:28px;list-style:none;margin:0;padding:0}
+  nav ul a{text-decoration:none;color:var(--muted);font-weight:600;font-size:15px}
+  nav ul a:hover{color:var(--text)}
+  .btn{display:inline-flex;align-items:center;gap:10px;background:var(--red);color:#fff;text-decoration:none;font-weight:800;text-transform:uppercase;letter-spacing:.04em;padding:14px 26px;border-radius:6px;border:0;cursor:pointer;transform:skewX(-10deg);transition:background .15s,transform .15s}
+  .btn > *{transform:skewX(10deg)}
+  .btn:hover{background:#ff1a12;transform:skewX(-10deg) translateY(-2px)}
+  .btn.small{padding:9px 18px;font-size:14px}
+  .btn.ghost{background:transparent;border:2px solid rgba(255,255,255,.35)}
+  .btn.ghost:hover{border-color:#fff}
+  .btn.big{font-size:22px;padding:20px 40px}
+
+  /* hero */
+  .hero{position:relative;min-height:100vh;display:flex;align-items:flex-end;overflow:hidden}
+  .hero video{position:absolute;inset:-10px;width:calc(100% + 20px);height:calc(100% + 20px);object-fit:cover;filter:blur(3px) brightness(.75) saturate(1.1)}
+  .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(13,15,19,.85) 0%,rgba(13,15,19,.4) 55%,transparent 100%),linear-gradient(180deg,rgba(13,15,19,.35) 0%,rgba(13,15,19,.15) 40%,rgba(13,15,19,.92) 88%,var(--ink) 100%)}
+  .hero .wrap{position:relative;z-index:2;padding-bottom:90px;width:100%}
+  .tag{display:inline-block;background:var(--red);font-weight:800;font-size:13px;letter-spacing:.12em;text-transform:uppercase;padding:6px 12px;transform:skewX(-10deg)}
+  .hero h1{font-size:clamp(56px,11vw,150px);margin:18px 0 14px;text-shadow:0 6px 30px rgba(0,0,0,.5)}
+  .hero h1 em{color:var(--red);font-style:italic}
+  .hero p{font-size:clamp(17px,2vw,21px);max-width:620px;color:#dfe3ea;margin:0 0 30px}
+  .hero .actions{display:flex;gap:16px;flex-wrap:wrap}
+
+  section{padding:110px 0}
+  .kicker{color:var(--red);font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:14px;margin:0 0 10px}
+  h2{font-size:clamp(38px,5.5vw,64px);margin:0 0 18px}
+  .lead{color:var(--muted);font-size:18px;max-width:640px;margin:0 0 50px}
+  .stripe{height:8px;background:repeating-linear-gradient(90deg,var(--red) 0 40px,#fff 40px 80px)}
+
+  /* features */
+  .features{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .feature{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;transition:transform .2s,border-color .2s}
+  .feature:hover{transform:translateY(-4px);border-color:var(--red)}
+  .feature img{aspect-ratio:16/9;object-fit:cover;width:100%}
+  .feature div{padding:20px 22px 24px}
+  .feature h3{margin:0 0 6px;font-size:21px;font-style:italic;text-transform:uppercase;font-weight:900}
+  .feature p{margin:0;color:var(--muted)}
+
+  /* classes */
+  .classes{background:var(--panel)}
+  .class-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+  .class{background:var(--panel2);border-radius:10px;overflow:hidden;border-top:4px solid var(--c)}
+  .class img{aspect-ratio:4/3;object-fit:cover;width:100%;background:#cdd3dc}
+  .class > div{padding:18px 20px 22px}
+  .class .lvl{font-size:13px;font-weight:800;letter-spacing:.12em;color:var(--c);text-transform:uppercase}
+  .class h3{margin:4px 0 8px;font-size:26px}
+  .class p{margin:0 0 14px;color:var(--muted);font-size:15px}
+  .bar{height:6px;background:#2c333e;border-radius:3px;overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--c);width:var(--w)}
+
+  /* tracks */
+  .track-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:22px}
+  .track{position:relative;border-radius:12px;overflow:hidden;aspect-ratio:16/9}
+  .track img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+  .track:hover img{transform:scale(1.05)}
+  .track .label{position:absolute;left:0;right:0;bottom:0;padding:60px 24px 20px;background:linear-gradient(transparent,rgba(0,0,0,.85))}
+  .track h3{margin:0;font-size:32px}
+  .track p{margin:4px 0 0;color:#cfd5de}
+
+  /* map maker */
+  .maker{background:linear-gradient(135deg,#1a0a0a 0%,var(--ink) 60%)}
+  .maker-row{display:grid;grid-template-columns:1fr 1.15fr;gap:60px;align-items:center}
+  .steps{list-style:none;padding:0;margin:0 0 34px;counter-reset:s}
+  .steps li{counter-increment:s;display:flex;gap:16px;align-items:flex-start;margin-bottom:18px;font-size:17px}
+  .steps li::before{content:counter(s);flex:0 0 38px;height:38px;display:grid;place-items:center;background:var(--red);font-weight:900;font-style:italic;border-radius:50%}
+  .maker-shots{position:relative}
+  .maker-shots img{border-radius:12px;box-shadow:0 30px 60px rgba(0,0,0,.5)}
+  .maker-shots img + img{position:absolute;width:55%;right:-20px;bottom:-40px;border:4px solid var(--ink)}
+  #draw{width:100%;aspect-ratio:16/10;background:#2d7a2a;border-radius:12px;cursor:crosshair;touch-action:none;display:block;box-shadow:0 30px 60px rgba(0,0,0,.5)}
+  .draw-hint{color:var(--muted);font-size:14px;margin-top:10px;text-align:center}
+
+  /* gallery */
+  .gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .gallery button{padding:0;border:0;background:none;cursor:zoom-in;border-radius:8px;overflow:hidden}
+  .gallery img{aspect-ratio:16/9;object-fit:cover;width:100%;transition:transform .3s,opacity .3s}
+  .gallery button:hover img{transform:scale(1.06)}
+  .lightbox{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;z-index:100;padding:30px;cursor:zoom-out}
+  .lightbox.open{display:flex}
+  .lightbox img{max-height:90vh;border-radius:8px}
+
+  /* trailer */
+  .trailer video{width:100%;border-radius:12px;box-shadow:0 30px 80px rgba(225,6,0,.15);background:#000}
+
+  /* download */
+  .download{text-align:center;background:radial-gradient(ellipse at center,#3a0805 0%,var(--ink) 70%)}
+  .download .lead{margin:0 auto 40px}
+  .specs{display:flex;justify-content:center;gap:40px;flex-wrap:wrap;margin-top:40px;color:var(--muted);font-size:15px}
+  .specs b{display:block;color:var(--text);font-size:18px}
+  .soon{display:none;margin-top:18px;color:var(--gold);font-weight:700}
+  .soon.show{display:block}
+
+  footer{border-top:1px solid var(--line);padding:30px 0;color:var(--muted);font-size:14px}
+  footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+
+  .reveal{opacity:0;transform:translateY(30px);transition:opacity .7s,transform .7s}
+  .reveal.in{opacity:1;transform:none}
+
+  @media (max-width:900px){
+    nav ul{display:none}
+    .features{grid-template-columns:1fr 1fr}
+    .class-grid{grid-template-columns:1fr 1fr}
+    .track-grid,.maker-row{grid-template-columns:1fr}
+    .gallery{grid-template-columns:1fr 1fr}
+    section{padding:80px 0}
+  }
+  @media (max-width:560px){
+    .features,.class-grid{grid-template-columns:1fr}
+    .btn.big{font-size:18px;padding:16px 28px}
+  }
+  @media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a href="#top" class="logo display">Drive <span>Forever!</span></a>
+    <ul>
+      <li><a href="#features">Features</a></li>
+      <li><a href="#classes">Classes</a></li>
+      <li><a href="#tracks">Tracks</a></li>
+      <li><a href="#maker">Map Maker</a></li>
+      <li><a href="#gallery">Gallery</a></li>
+    </ul>
+    <a href="#download" class="btn small"><span>⬇ Download</span></a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <video autoplay muted loop playsinline poster="images/hero-poster.jpg">
+    <source src="video/hero-loop.mp4" type="video/mp4">
+  </video>
+  <div class="wrap">
+    <span class="tag">Arcade open-wheel racing</span>
+    <h1 class="display">Drive <em>Forever!</em></h1>
+    <p>Climb from Rookie to Champion, battle AI rivals wheel to wheel, and draw your own circuits with a single line.</p>
+    <div class="actions">
+      <a href="#download" class="btn big"><span>⬇ Download the game</span></a>
+      <a href="#trailer" class="btn ghost"><span>▶ Watch trailer</span></a>
+    </div>
+  </div>
+</header>
+<div class="stripe"></div>
+
+<section id="features">
+  <div class="wrap">
+    <p class="kicker">Why you'll love it</p>
+    <h2 class="display">Built for speed</h2>
+    <p class="lead">Easy to pick up, hard to master. Every lap is a fight for position.</p>
+    <div class="features">
+      <article class="feature reveal">
+        <img src="images/grid-greenfield.jpg" alt="Cars lined up on the starting grid" loading="lazy">
+        <div><h3>AI rivals</h3><p>Start on a full grid and battle opponents who brake late, defend the inside line and punish every mistake.</p></div>
+      </article>
+      <article class="feature reveal">
+        <img src="images/cockpit.jpg" alt="View from the cockpit" loading="lazy">
+        <div><h3>Cockpit cam</h3><p>Sit low behind the wheel with the in-car view, or switch to the chase cam to see the whole pack.</p></div>
+      </article>
+      <article class="feature reveal">
+        <img src="images/map-custom.jpg" alt="A track drawn in the map maker" loading="lazy">
+        <div><h3>Map maker</h3><p>Draw a line and it becomes a racetrack, complete with kerbs, barriers and a starting grid.</p></div>
+      </article>
+      <article class="feature reveal">
+        <img src="images/champion-car.jpg" alt="Champion class car" loading="lazy">
+        <div><h3>Four classes</h3><p>Work your way up from nimble Rookie roadsters to the screaming Champion machines.</p></div>
+      </article>
+      <article class="feature reveal">
+        <img src="images/grid-frostpeak.jpg" alt="Snowy Frostpeak circuit" loading="lazy">
+        <div><h3>Four tracks</h3><p>Green hills, desert sand, snowy peaks and autumn forest. Each one asks for a different line.</p></div>
+      </article>
+      <article class="feature reveal">
+        <img src="images/crowd.jpg" alt="Packed grandstand" loading="lazy">
+        <div><h3>Race-day feel</h3><p>Packed grandstands, tyre smoke, sparks and a live leaderboard tracking every gap.</p></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="classes" class="classes">
+  <div class="wrap">
+    <p class="kicker">Pick your machine</p>
+    <h2 class="display">Four classes</h2>
+    <p class="lead">Each class is faster, grippier and less forgiving than the last.</p>
+    <div class="class-grid">
+      <article class="class reveal" style="--c:#3ecf6e">
+        <img src="images/rookie-car.jpg" alt="Rookie class roadster" loading="lazy">
+        <div><span class="lvl">Class 1</span><h3 class="display">Rookie</h3><p>A forgiving roadster to learn the racing line.</p><div class="bar"><i style="--w:30%"></i></div></div>
+      </article>
+      <article class="class reveal" style="--c:#3da5ff">
+        <img src="images/challenger-car.jpg" alt="Challenger class car" loading="lazy">
+        <div><span class="lvl">Class 2</span><h3 class="display">Challenger</h3><p>Your first open-wheeler. Real downforce, real speed.</p><div class="bar"><i style="--w:55%"></i></div></div>
+      </article>
+      <article class="class reveal" style="--c:#b06bff">
+        <img src="images/elite-car.jpg" alt="Elite class car" loading="lazy">
+        <div><span class="lvl">Class 3</span><h3 class="display">Elite</h3><p>Big wings and sharp handling for late braking.</p><div class="bar"><i style="--w:78%"></i></div></div>
+      </article>
+      <article class="class reveal" style="--c:var(--gold)">
+        <img src="images/champion-car.jpg" alt="Champion class car" loading="lazy">
+        <div><span class="lvl">Class 4</span><h3 class="display">Champion</h3><p>The fastest car in the game. Only the best keep it on track.</p><div class="bar"><i style="--w:100%"></i></div></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="tracks">
+  <div class="wrap">
+    <p class="kicker">Where you race</p>
+    <h2 class="display">The circuits</h2>
+    <p class="lead">Four hand-built tracks, each with its own corners, scenery and personality.</p>
+    <div class="track-grid">
+      <article class="track reveal"><img src="images/grid-greenfield.jpg" alt="Greenfield Ring" loading="lazy"><div class="label"><h3 class="display">Greenfield Ring</h3><p>Rolling green countryside and fast sweepers.</p></div></article>
+      <article class="track reveal"><img src="images/grid-dune-valley.jpg" alt="Dune Valley" loading="lazy"><div class="label"><h3 class="display">Dune Valley</h3><p>A flat-out desert oval under a blazing sun.</p></div></article>
+      <article class="track reveal"><img src="images/grid-frostpeak.jpg" alt="Frostpeak" loading="lazy"><div class="label"><h3 class="display">Frostpeak</h3><p>Tight hairpins between snowy pine trees.</p></div></article>
+      <article class="track reveal"><img src="images/grid-maple-hills.jpg" alt="Maple Hills" loading="lazy"><div class="label"><h3 class="display">Maple Hills</h3><p>Autumn forest at dusk, glowing orange.</p></div></article>
+    </div>
+  </div>
+</section>
+
+<section id="maker" class="maker">
+  <div class="wrap maker-row">
+    <div>
+      <p class="kicker">Create</p>
+      <h2 class="display">Draw a line.<br>Race on it.</h2>
+      <p class="lead" style="margin-bottom:30px">The map maker turns any loop you draw into a full racing circuit.</p>
+      <ol class="steps">
+        <li>Open the map maker and draw a loop with your mouse.</li>
+        <li>The game builds the road, kerbs, barriers and grid for you.</li>
+        <li>Hit Race and take on the AI on a track nobody has seen before.</li>
+      </ol>
+      <a href="#download" class="btn"><span>⬇ Get the game</span></a>
+    </div>
+    <div>
+      <canvas id="draw" aria-label="Draw your own track here"></canvas>
+      <p class="draw-hint">Try it: draw a loop in the box above ✏️</p>
+    </div>
+  </div>
+</section>
+
+<section id="trailer" class="trailer">
+  <div class="wrap">
+    <p class="kicker">See it in action</p>
+    <h2 class="display">Trailer</h2>
+    <video controls preload="metadata" poster="images/trailer-poster.jpg">
+      <source src="video/trailer.mp4" type="video/mp4">
+    </video>
+  </div>
+</section>
+
+<section id="gallery" style="padding-top:0">
+  <div class="wrap">
+    <p class="kicker">Screenshots</p>
+    <h2 class="display">Gallery</h2>
+    <div class="gallery">
+      <button><img src="images/racer-closeup.jpg" alt="Open-wheel car on track" loading="lazy"></button>
+      <button><img src="images/cockpit.jpg" alt="Cockpit view" loading="lazy"></button>
+      <button><img src="images/chase.jpg" alt="Chase camera" loading="lazy"></button>
+      <button><img src="images/grid-dune-valley.jpg" alt="Dune Valley grid" loading="lazy"></button>
+      <button><img src="images/grid-maple-hills.jpg" alt="Maple Hills grid" loading="lazy"></button>
+      <button><img src="images/map-greenfield.jpg" alt="Greenfield Ring from above" loading="lazy"></button>
+      <button><img src="images/map-frostpeak.jpg" alt="Frostpeak from above" loading="lazy"></button>
+      <button><img src="images/openwheel-front.jpg" alt="Open-wheel car" loading="lazy"></button>
+      <button><img src="images/crowd.jpg" alt="Grandstand crowd" loading="lazy"></button>
+    </div>
+  </div>
+</section>
+
+<section id="download" class="download">
+  <div class="wrap">
+    <p class="kicker">Free to play</p>
+    <h2 class="display">Start your engine</h2>
+    <p class="lead">Download Drive Forever! for Windows and hit the track in minutes.</p>
+    <a id="download-btn" href="#download" class="btn big"><span>⬇ Download for Windows</span></a>
+    <p id="soon" class="soon">Download coming soon. Check back shortly!</p>
+    <div class="specs">
+      <div><b>Windows</b>Platform</div>
+      <div><b>Free</b>Price</div>
+      <div><b>Keyboard &amp; gamepad</b>Controls</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Drive Forever! Made with Unity.</span>
+    <a href="#top">Back to top ↑</a>
+  </div>
+</footer>
+
+<div class="lightbox" id="lightbox"><img alt=""></div>
+
+<script>
+  // =====================================================================
+  // DOWNLOAD_LINK: paste your game's download link between the quotes,
+  // for example "https://yourname.itch.io/drive-forever".
+  // While it is empty, the button shows a "coming soon" message.
+  // =====================================================================
+  const DOWNLOAD_LINK = "";
+
+  const dl = document.getElementById("download-btn");
+  if (DOWNLOAD_LINK) {
+    dl.href = DOWNLOAD_LINK; dl.target = "_blank"; dl.rel = "noopener";
+  } else {
+    dl.addEventListener("click", e => { e.preventDefault(); document.getElementById("soon").classList.add("show"); });
+  }
+
+  // fade-in on scroll
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), {threshold:.15});
+  document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+
+  // gallery lightbox
+  const lb = document.getElementById("lightbox"), lbImg = lb.querySelector("img");
+  document.querySelectorAll(".gallery button").forEach(b => b.addEventListener("click", () => {
+    const i = b.querySelector("img"); lbImg.src = i.src; lbImg.alt = i.alt; lb.classList.add("open");
+  }));
+  lb.addEventListener("click", () => lb.classList.remove("open"));
+  document.addEventListener("keydown", e => { if (e.key === "Escape") lb.classList.remove("open"); });
+
+  // mini map maker: draw a line, it becomes a track
+  const cv = document.getElementById("draw"), ctx = cv.getContext("2d");
+  let pts = [], drawing = false;
+  function size(){ const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1; cv.width = r.width*d; cv.height = r.height*d; ctx.setTransform(d,0,0,d,0,0); render(); }
+  function grass(){ const w = cv.clientWidth, h = cv.clientHeight; ctx.fillStyle = "#2f7d2b"; ctx.fillRect(0,0,w,h);
+    ctx.fillStyle = "rgba(255,255,255,.04)"; for (let x=0;x<w;x+=40) ctx.fillRect(x,0,20,h); }
+  function path(){ ctx.beginPath(); pts.forEach((p,i) => i ? ctx.lineTo(p.x,p.y) : ctx.moveTo(p.x,p.y)); }
+  function render(done){
+    grass();
+    if (pts.length < 2) { ctx.fillStyle = "rgba(255,255,255,.7)"; ctx.font = "600 18px Segoe UI, sans-serif"; ctx.textAlign = "center";
+      ctx.fillText("Draw a loop here", cv.clientWidth/2, cv.clientHeight/2); return; }
+    ctx.lineCap = ctx.lineJoin = "round";
+    if (done) {
+      path(); ctx.closePath();
+      ctx.setLineDash([10,10]); ctx.strokeStyle = "#e10600"; ctx.lineWidth = 34; ctx.stroke();
+      ctx.setLineDash([10,10]); ctx.lineDashOffset = 10; ctx.strokeStyle = "#fff"; ctx.stroke(); ctx.lineDashOffset = 0; ctx.setLineDash([]);
+      ctx.strokeStyle = "#2b2e33"; ctx.lineWidth = 26; ctx.stroke();
+      ctx.setLineDash([8,12]); ctx.strokeStyle = "rgba(255,255,255,.55)"; ctx.lineWidth = 2; ctx.stroke(); ctx.setLineDash([]);
+      const p = pts[0]; ctx.fillStyle = "#fff"; ctx.fillRect(p.x-14,p.y-3,28,6);
+      ctx.fillStyle = "#e10600"; ctx.beginPath(); ctx.arc(car.x, car.y, 6, 0, 7); ctx.fill();
+    } else { path(); ctx.strokeStyle = "#fff"; ctx.lineWidth = 4; ctx.stroke(); }
+  }
+  const car = {i:0,x:0,y:0}; let anim;
+  function race(){ cancelAnimationFrame(anim); const tick = () => { car.i = (car.i + .5) % pts.length; const p = pts[Math.floor(car.i)]; car.x = p.x; car.y = p.y; render(true); anim = requestAnimationFrame(tick); }; tick(); }
+  function pos(e){ const r = cv.getBoundingClientRect(); return {x:e.clientX-r.left, y:e.clientY-r.top}; }
+  cv.addEventListener("pointerdown", e => { cancelAnimationFrame(anim); drawing = true; pts = [pos(e)]; cv.setPointerCapture(e.pointerId); render(); });
+  cv.addEventListener("pointermove", e => { if (!drawing) return; const p = pos(e), l = pts[pts.length-1]; if (Math.hypot(p.x-l.x,p.y-l.y) > 3) { pts.push(p); render(); } });
+  cv.addEventListener("pointerup", () => { drawing = false; if (pts.length > 20) race(); else { pts = []; render(); } });
+  let lastW = cv.clientWidth;
+  addEventListener("resize", () => { if (cv.clientWidth === lastW) return; lastW = cv.clientWidth; pts = []; cancelAnimationFrame(anim); size(); });
+  size();
+</script>
+</body>
+</html>
